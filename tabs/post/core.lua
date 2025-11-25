@@ -157,7 +157,8 @@ function update_auction_listing(listing, records, reference)
 				T.map('value', '---'),
 				T.map('value', '---'),
 				T.map('value', money.to_string(vendor_price, true, nil, vendor_color)),
-				T.map('value', historical_value and gui.percentage_historical(aux.round(vendor_price / historical_value * 100)) or '---')
+				---T.map('value', historical_value and gui.percentage_historical(aux.round(vendor_price / historical_value * 100)) or '---')
+				T.map('value', historical_value and 'Vendor')
 			),
 				'record', T.map('vendor_price', true, 'stack_size', stack_size, 'unit_price', vendor_price, 'own', true)
 			))
