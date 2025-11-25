@@ -125,7 +125,7 @@ do
 	status_bar = gui.status_bar(frame)
     status_bar:SetWidth(265)
     status_bar:SetHeight(25)
-    status_bar:SetPoint('TOPLEFT', aux.frame.content, 'BOTTOMLEFT', 0, -20)  -- Changed from -6 to -20
+    status_bar:SetPoint('TOPLEFT', aux.frame.content, 'BOTTOMLEFT', 0, -6)  -- Changed from -6 to -20
     status_bar:update_status(1, 1)
     status_bar:set_text('')
 end

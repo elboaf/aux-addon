@@ -117,6 +117,7 @@ function update_auction_listing(listing, records, reference)
 	local rows = T.acquire()
 	if selected_item then
 		local historical_value = history.value(selected_item.key)
+		local vendor_price = selected_item.unit_vendor_price or 0
 		local stack_size = stack_size_slider:GetValue()
 		for _, record in records[selected_item.key] or T.empty do
 			local price_color = undercut(record, stack_size_slider:GetValue(), listing == 'bid') < reference and aux.color.red
@@ -132,6 +133,8 @@ function update_auction_listing(listing, records, reference)
 				'record', record
 			))
 		end
+		
+		-- Add historical value line (existing code)
 		if historical_value then
 			tinsert(rows, T.map(
 				'cols', T.list(
@@ -144,6 +147,22 @@ function update_auction_listing(listing, records, reference)
 				'record', T.map('historical_value', true, 'stack_size', stack_size, 'unit_price', historical_value, 'own', true)
 			))
 		end
+		
+		-- Add vendor price line (new code)
+		if vendor_price > 0 then
+			local vendor_color = aux.color.blue  -- Use blue color for vendor price
+			tinsert(rows, T.map(
+				'cols', T.list(
+				T.map('value', '---'),
+				T.map('value', '---'),
+				T.map('value', '---'),
+				T.map('value', money.to_string(vendor_price, true, nil, vendor_color)),
+				T.map('value', historical_value and gui.percentage_historical(aux.round(vendor_price / historical_value * 100)) or '---')
+			),
+				'record', T.map('vendor_price', true, 'stack_size', stack_size, 'unit_price', vendor_price, 'own', true)
+			))
+		end
+		
 		sort(rows, function(a, b)
 			return sort_util.multi_lt(
 				a.record.unit_price * (listing == 'bid' and a.record.stack_size or 1),
@@ -151,6 +170,9 @@ function update_auction_listing(listing, records, reference)
 
 				a.record.historical_value and 1 or 0,
 				b.record.historical_value and 1 or 0,
+				
+				a.record.vendor_price and 1 or 0,  -- Add vendor price to sort
+				b.record.vendor_price and 1 or 0,
 
 				b.record.own and 0 or 1,
 				a.record.own and 0 or 1,
